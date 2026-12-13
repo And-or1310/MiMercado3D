@@ -1,0 +1,13 @@
+:root{--bg:#2b1d33;--card:#3d2a47;--tx:#fff0f7;--ac:#ff6fae;--bd:#6a4a7a}
+.mm-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#4b3358,#1d1224);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px;z-index:50}
+.mm-card{background:var(--card);border:3px solid var(--ac);border-radius:16px;padding:20px;width:min(92%,380px);text-align:center;display:flex;flex-direction:column;gap:10px}
+.mm-card h1{margin:0;font-size:22px}.mm-card h2{margin:0;font-size:20px}.mm-card p{margin:0;font-size:14px;line-height:1.4}
+.mm-card input{font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:2px solid var(--ac);text-align:center;background:#fff;color:#111}
+.mm-btn{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--bd);background:linear-gradient(#4b3358,#392545);box-shadow:0 2px 0 #1b1022;color:var(--tx);border-radius:12px;padding:10px;cursor:pointer}
+.mm-btn.on{background:var(--ac);border-color:var(--ac);color:#fff}.mm-btn:disabled{opacity:.5;cursor:default}.mm-btn small{font-weight:500;opacity:.9}
+.mm-link{font:inherit;font-size:13px;background:none;border:0;color:#ffd6ea;text-decoration:underline;cursor:pointer;padding:2px}
+.mm-msg{font-size:13px;border-radius:8px;padding:6px 8px}.mm-msg.bad{background:#7a1f2e}.mm-msg.ok{background:#1e5f3a}
+.mm-badge{position:fixed;right:4px;bottom:calc(2px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-family:system-ui,sans-serif}
+.mm-pill{font-size:11px;font-weight:600;color:var(--tx);background:#000b;border:1px solid var(--bd);border-radius:10px;padding:2px 8px;cursor:pointer}
+.mm-badge-menu{display:flex;flex-direction:column;gap:4px;background:#000d;border:2px solid var(--bd);border-radius:10px;padding:6px}
+.mm-badge-menu button{font:inherit;font-size:13px;color:var(--tx);background:#2a1b33;border:1px solid var(--bd);border-radius:8px;padding:5px 10px;cursor:pointer}
