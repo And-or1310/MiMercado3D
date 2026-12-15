@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Mercadito 3D</title>
+<meta name="claude:search" content="Videojuego 3D en primera persona de administrar una tienda de conveniencia, en español, con personajes de bloques estilo Roblox, muelle de descarga, almacén y mapaches ladrones. Caminas por tu tienda, surtes estantes, cobras en la caja, limpias, contratas empleados, amplías y decoras. Ciclo de día y noche. Parecido a los simuladores de supermercado y Oxxo.">
+</head><body>
+<div id="w"><canvas id="cv"></canvas><div class="hud">
+<div class="card hm"><div class="hl">💰 DINERO</div><div class="mn"><span class="sg">$</span><b id="m"></b></div><div class="sub"><span>📈 Hoy $<b id="td"></b></span><span>🫙 Propinas $<b id="tp2"></b></span></div></div>
+<div class="card hs"><div class="chip" id="hl"><i>🧹</i><em>Limpieza</em><b id="hlv"></b></div><div class="chip" id="hc"><i>📦</i><em>Cajas</em><b id="hcv"></b></div><div class="chip"><i>👥</i><em>Personal</em><b id="st"></b></div></div>
+</div>
+<div class="card clk"><div class="cl"><span id="ci">☀️</span> <b id="ct"></b></div><div class="bar"><i id="cb"></i></div><div class="sub"><span id="cd"></span><span class="rep">⭐ <b id="r"></b> <span id="rs"></span></span></div></div>
+<button id="op" class="opn"></button><div id="rcw" hidden></div><div id="cy" hidden></div><div id="x"></div><div id="pr"></div>
+<div class="pad"><span></span><button data-d="u">⬆️</button><span></span><button data-d="l">⬅️</button><button data-d="d">⬇️</button><button data-d="r">➡️</button></div><button class="act" id="e">E</button>
+<div id="cierre" hidden></div><div id="msg"></div><div id="fl"></div>
+<div id="menu"><button id="mb">☰ Menú</button><div id="mp"><button id="bld">🔨 Construir</button><button id="exp"></button><button id="uz"></button><button id="zz">😴 Dormir (saltar la noche)</button><button id="hq">❓ Tutorial</button><button id="pl">🎬 Prólogo</button><button id="rst">🔄 Reiniciar</button></div></div>
+<div id="pal" hidden></div><div id="amp" hidden></div><div id="hot"></div>
+<div id="pro" hidden><div id="pbg"></div><div class="lb t"></div><div class="lb b"></div><div id="part"></div><div id="pcap"></div><div id="pdots"></div><div id="phint">toca para continuar</div><button id="pskip">Saltar ⏭️</button></div>
+<div id="tut" hidden><div class="bx"><h2 id="th"></h2><p id="tp"></p><div id="nmw" hidden>🏪 Nombre de tu mercado:<br><input id="nm" maxlength="22" placeholder="Mi Mercadito"></div><button id="tn" class="on"></button> <button id="ts">Saltar</button></div></div><div id="pos" hidden><div class="mon"><div class="scr"><div class="tb"><span>🖥️ MercaPOS 2000</span><span id="pcclk"></span><button id="px">✖</button></div><div class="pb">
+<div id="tab1"><div id="cb0" class="bx2">😴 Esperando clientes…</div><div id="cb1" class="dp"><div class="dpl"><div class="dph"><span>CANT</span><span>DESCRIPCIÓN</span><span>P.UNIT</span><span>IMPORTE</span></div><div id="lns"></div><div class="dpi"><span>Artículos: <b id="na"></b></span><span>DisPRO · Caja 01</span></div></div><div class="dpr"><div class="lcd"><small>TOTAL A PAGAR</small><b id="pt"></b></div><div class="lcd2"><small>RECIBIDO</small><b id="pp"></b></div><div class="lcd2 g"><small>CAMBIO</small><b id="pcg"></b></div><div class="lcd2 y"><small>ENTREGADO</small><b id="pg"></b></div><div id="tray"></div><div id="pk"></div><div class="rw"><button id="pc">F2 Borrar</button><button id="po" class="okb">F10 Cobrar ✅</button></div></div></div></div>
+<div id="tab2" hidden></div><div id="tab3" hidden></div><div id="tab4" hidden></div><div id="tab5" hidden></div><div id="tab6" hidden></div></div>
+<div class="task"><button data-tab="1">💳 Cobrar</button><button data-tab="2">🛒 Pedidos</button><button data-tab="3">📦 Almacén</button><button data-tab="4">⭐ Mejoras</button><button data-tab="5">👥 Personal</button><button data-tab="6">📖 Manual</button><span class="sp"></span><span id="pcm"></span></div></div><div class="stand"></div></div></div></div>
+<script type="module" src="/src/juego/principal.ts"></script></body></html>

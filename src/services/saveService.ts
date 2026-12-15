@@ -1,4 +1,4 @@
-import { supabase, SUPABASE_URL, SUPABASE_KEY } from './supabase'
+import { supabase } from './supabase'
 import { canon, hashStr } from '../utils/hash'
 import type { CloudGame, GameState, LocalMeta, SyncPlan } from '../types/game'
 
@@ -103,11 +103,13 @@ export async function updateCloud(uid: string, state: GameState, rev: number): P
 
 /** Guardado de último momento al cerrar la pestaña (fetch con keepalive; mejor esfuerzo). */
 export function pushOnExit(token: string, uid: string, rev: number, state: GameState) {
-  if (!SUPABASE_URL || !SUPABASE_KEY) return
-  fetch(`${SUPABASE_URL}/rest/v1/games?user_id=eq.${uid}&revision=eq.${rev}`, {
+  const url = import.meta.env.VITE_SUPABASE_URL
+  const anon = import.meta.env.VITE_SUPABASE_ANON_KEY
+  if (!url || !anon) return
+  fetch(`${url}/rest/v1/games?user_id=eq.${uid}&revision=eq.${rev}`, {
     method: 'PATCH',
     keepalive: true,
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    headers: { apikey: anon, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
     body: JSON.stringify({ state, schema_version: SCHEMA_VERSION }),
   }).catch(() => {})
 }

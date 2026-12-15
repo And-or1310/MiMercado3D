@@ -15,6 +15,11 @@ describe('validación', () => {
     expect(parseState('{no json')).toBeNull()
     expect(parseState(JSON.stringify({ ...st(), day: 0 }))).toBeNull()
   })
+  it('lote D: un guardado sin x0/y0 sigue siendo válido y uno con origen y local ampliado también', () => {
+    expect(isValidState(st())).toBe(true)
+    expect(isValidState({ ...st(), x0: 1, y0: 0, sh: 7 })).toBe(true)
+    expect(parseState(JSON.stringify({ ...st(), x0: 1, y0: -1, sh: 8 }))).not.toBeNull()
+  })
 })
 
 describe('decideSync', () => {

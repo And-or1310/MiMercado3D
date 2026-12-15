@@ -23,10 +23,10 @@ npm run build
 - Settings → Environment Variables: `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (Production y Preview). Redeploy después de agregarlas.
 
 ## Cómo funciona
-- **Motor del juego**: `public/legacy/index.html` (+ `three.min.js` local, sin CDN). Corre en un iframe: al cerrar sesión o salir, el navegador libera toda su memoria.
-- **Arreglo del rendimiento**: `rebuild()` ya no deja geometrías/materiales huérfanos (`disp()`), las geometrías de cajas y productos se comparten en caché (`BG`, `PG`) y los NPC se liberan al salir. Original sin parche en `public/legacy/original.html` para comparar.
+- **Motor del juego**: módulos TypeScript en `src/juego/` (ver `src/juego/LEEME.md`), cargados por `juego.html` y empaquetados por Vite junto con `three`. Corre en un iframe: al cerrar sesión o salir, el navegador libera toda su memoria.
+- **Arreglo del rendimiento**: `rebuild()` ya no deja geometrías/materiales huérfanos (`disp()`), las geometrías de cajas y productos se comparten en caché (`BG`, `PG`) y los NPC se liberan al salir. 
 - **Nube**: `src/hooks/useCloudSync.ts` lee la partida que el juego ya guarda (`mm6`) y la sube a Supabase como máximo cada 30 s, solo si cambió y es válida; también al ocultar/cerrar la pestaña. Usa `revision` para detectar conflictos entre dispositivos. Sin conexión sigue jugando con la copia local y reintenta.
 - **Partidas existentes**: al iniciar sesión por primera vez, la partida `mm6` de ese dispositivo se sube a tu cuenta (o te deja elegir si ya había una en la nube).
 
 ## Medir rendimiento
-Abre `/legacy/index.html`, pega `scripts/metrics-snippet.js` en la consola y juega 10 min. `geom` debe quedarse plano.
+Abre el juego con `?perf=1` (o pulsa **F3**): sale un panel con FPS, ms por frame, geometrías, memoria, etc. 

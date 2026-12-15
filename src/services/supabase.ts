@@ -1,15 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-// Quita espacios, saltos de línea y comillas que a veces se pegan al copiar las variables.
-const clean = (v?: string) => (v ?? '').replace(/\s+/g, '').replace(/^["']|["']$/g, '')
+// Solo claves públicas (anon). Nunca pongas la service_role key en el frontend.
+const url = import.meta.env.VITE_SUPABASE_URL
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-export const SUPABASE_URL = clean(import.meta.env.VITE_SUPABASE_URL)
-  .replace(/\/+$/, '')
-  .replace(/\/(rest|auth)\/v1.*$/, '')
-export const SUPABASE_KEY = clean(import.meta.env.VITE_SUPABASE_ANON_KEY)
-
-console.info('[supabase] url:', SUPABASE_URL, '| key:', SUPABASE_KEY.slice(0, 15) + '…', `(${SUPABASE_KEY.length} caracteres)`)
-
-export const supabase: SupabaseClient | null =
-  SUPABASE_URL && SUPABASE_KEY ? createClient(SUPABASE_URL, SUPABASE_KEY) : null
+export const supabase: SupabaseClient | null = url && key ? createClient(url, key) : null
 export const supabaseEnabled = supabase !== null

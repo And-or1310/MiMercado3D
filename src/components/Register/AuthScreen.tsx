@@ -5,9 +5,10 @@ function explain(msg: string): string {
   const m = msg.toLowerCase()
   if (m.includes('invalid login')) return 'Correo o contraseña incorrectos.'
   if (m.includes('already registered')) return 'Ese correo ya tiene cuenta. Inicia sesión.'
-  if (m.includes('rate limit')) return 'Supabase limitó los correos. Espera un rato o desactiva "Confirm email" en Supabase.'
-  if (m.includes('failed to fetch') || m.includes('network')) return 'Sin conexión. Inténtalo de nuevo.'
-  return msg // mensaje real de Supabase
+  if (m.includes('password')) return 'La contraseña debe tener al menos 6 caracteres.'
+  if (m.includes('email')) return 'Revisa el correo (formato o confirmación pendiente).'
+  if (m.includes('fetch') || m.includes('network')) return 'Sin conexión. Inténtalo de nuevo.'
+  return msg
 }
 
 export default function AuthScreen({ onGuest }: { onGuest: () => void }) {

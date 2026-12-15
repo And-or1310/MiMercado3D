@@ -5,6 +5,9 @@ export interface GameState {
   sw: number
   sh: number
   cells: Record<string, unknown>
+  /** Origen del local (lote D). Opcional: si falta se asume 1,1. */
+  x0?: number
+  y0?: number
   name?: string
   [k: string]: unknown
 }

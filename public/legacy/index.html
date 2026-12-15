@@ -133,6 +133,10 @@ button.on{background:var(--ac);border-color:var(--ac);color:#fff}
 <div class="task"><button data-tab="1">💳 Cobrar</button><button data-tab="2">🛒 Pedidos</button><button data-tab="3">📦 Almacén</button><button data-tab="4">⭐ Mejoras</button><button data-tab="5">👥 Personal</button><button data-tab="6">📖 Manual</button><span class="sp"></span><span id="pcm"></span></div></div><div class="stand"></div></div></div></div>
 <script src="three.min.js"></script>
 <script>
+/* v2 · rendimiento: evita reescribir textContent con el mismo valor (el HUD lo hacía ~15 veces por frame) */
+(function(){const d=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');Object.defineProperty(Node.prototype,'textContent',{get:d.get,set(v){if(this.nodeType===1&&this.childNodes.length===1&&this.firstChild.nodeType===3&&this.firstChild.data===String(v))return;d.set.call(this,v)},configurable:true})})();
+</script>
+<script>
 const W=22,H=18,$=id=>document.getElementById(id);
 const P={'🥤':[8,12,'Refresco',0xe53935],'🍪':[5,8,'Galletas',0xc8955a],'🥖':[6,10,'Pan',0xf0a030],'🧃':[7,11,'Jugo',0xffd400],'🍫':[6,10,'Chocolate',0x5d3a1a],'🍿':[7,12,'Papitas',0xfafafa],'🥛':[10,15,'Leche',0x90caf9],'🍦':[9,16,'Helado',0xf48fb1],'🧁':[14,28,'Pastelito',0xf8bbd0],'🥩':[22,40,'Carne fría',0xe57373],'🍷':[45,90,'Vino',0x7b1fa2]};
 const IT={shelf:['🗄️',45,1,'Estante','mueble','Guarda hasta 3 productos distintos (galletas, chocolates, papitas, vino). Los clientes lo usan por el lado de la franja verde.'],bread:['🍞',52,1,'Panadería','mueble','Vitrina para hasta 2 productos distintos (pan, galletas, pastelitos).'],fridge:['🧊',90,1,'Refri','mueble','Refrescos, jugos, leche, helado y carne: hasta 3 productos distintos. Todo se vende al doble.'],counter:['💳',40,1,'Caja','útil','Donde cobras. Los clientes hacen fila frente a ella. Cada caja extra permite un cajero más.'],trash:['🗑️',25,1,'Bote de basura','útil','Reduce 12% la basura que dejan los clientes (hasta 3 botes cuentan).'],seat:['🪑',35,1,'Banca de espera','útil','Los clientes aguantan 10 s más en la fila (hasta 2 bancas cuentan).'],led:['💡',55,1,'Letrero LED','útil','Atrae clientes: llegan ~6% más seguido (hasta 2 cuentan).'],flower:['💐',12,1,'Florero','deco','Solo adorno, no cambia nada.'],balloon:['🎈',10,1,'Globos','deco','Solo adorno para alegrar la tienda.'],art:['🖼️',18,1,'Cuadro','deco','Solo adorno.'],bench:['🍎',25,1,'Puesto de frutas','deco','Solo adorno (no vende nada).'],rug:['🟫',8,0,'Tapete','deco','Se puede pisar. Solo adorno.']};
@@ -147,10 +151,10 @@ let sel='🥤',build=null,keys={},C=[],FX=[],spawnT=2,cleanT=0,dirty=1,yaw=Math.
 const dx=()=>Math.ceil(S.sw/2),inI=(x,y)=>x>=1&&x<=S.sw&&y>=1&&y<=S.sh,save=()=>{try{localStorage.setItem('mm6',JSON.stringify(S))}catch(e){}},msg=t=>{const m=$('msg');m.textContent=t;m.className=(/😠|😕|No |Falta|Faltó|multa|Inspección|Ya tiene|Sin caja|Disponible|se cansó|Aún no|Ahí|Ese mueble|Máximo|escapó|Escapó|Mírala|Ocupado|lleno|fila de clientes/.test(t)?'bad ':/\+\$|✅|🎉|¡Limpio|Desbloque|comprada|derrotado|exacto|Llegó|enviado|guardada|Abriste|Cargas|Contrataste|Subiste|Bajaste/.test(t)?'ok ':'')+'s';m.style.animation='none';void m.offsetWidth;m.style.animation='';clearTimeout(msg.i);msg.i=setTimeout(()=>m.classList.remove('s'),3200)};
 function beep(f,d=.08){try{AC=AC||new AudioContext();const o=AC.createOscillator(),v=AC.createGain();o.frequency.value=f;o.type='square';v.gain.value=.04;o.connect(v);v.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 // ---------- 3D ----------
-const cv=$('cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(72,1,.1,120);
-cam.rotation.order='YXZ';sc.add(cam);sc.fog=new THREE.Fog(0x8fd3ff,30,90);const amb=new THREE.AmbientLight(0xfff4e6,.8),sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(25,30,20);sun.target.position.set(10,0,10);sc.add(amb,sun,sun.target);R.shadowMap.enabled=true;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,far:120});
+const cv=$('cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:(devicePixelRatio||1)<1.5,powerPreference:"high-performance"}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(72,1,.1,120);
+cam.rotation.order='YXZ';sc.add(cam);sc.fog=new THREE.Fog(0x8fd3ff,30,90);const amb=new THREE.AmbientLight(0xfff4e6,.8),sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(25,30,20);sun.target.position.set(10,0,10);sc.add(amb,sun,sun.target);R.shadowMap.enabled=true;sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;sun.shadow.bias=-.0005;Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,far:120});
 const sky=new THREE.Color(0x8fd3ff),night=new THREE.Color(0x141432);
-function size(){R.setPixelRatio(Math.min(devicePixelRatio||1,2));const w=$('w');R.setSize(w.clientWidth,w.clientHeight,false);cam.aspect=w.clientWidth/w.clientHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+let PR=Math.min(devicePixelRatio||1,1.5);const PRMAX=PR;function size(){R.setPixelRatio(PR);const w=$('w');R.setSize(w.clientWidth,w.clientHeight,false);cam.aspect=w.clientWidth/w.clientHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 const tc={};function tex(t){if(tc[t])return tc[t];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.font='48px serif';x.textAlign='center';x.textBaseline='middle';if(IC[t])IC[t](x);else x.fillText(t,32,36);return tc[t]=new THREE.CanvasTexture(c)}
 const spr=(t,s=1)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(t),transparent:true}));m.scale.set(s,s,1);return m};
 const mat=c=>c&&c.isTexture?new THREE.MeshLambertMaterial({map:c}):new THREE.MeshLambertMaterial({color:c});
@@ -544,10 +548,34 @@ cv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,ms:0};mv=0;HD.
 cv.addEventListener('pointermove',e=>{const lk=document.pointerLockElement==cv;if(!lk&&!dn)return;let mx,my;if(lk){mx=e.movementX;my=e.movementY}else{mx=e.clientX-dn.x;my=e.clientY-dn.y;dn.x=e.clientX;dn.y=e.clientY}mv+=Math.abs(mx)+Math.abs(my);yaw-=mx*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch-my*.005))});
 cv.addEventListener('pointercancel',()=>{HD.p=0;dn=null});
 cv.addEventListener('pointerup',()=>{HD.p=0;if(dn&&mv<6){if(!dn.ms)doAct();try{if(!('ontouchstart'in window))cv.requestPointerLock()}catch(e){}}dn=null});
-(function loop(){requestAnimationFrame(loop);const n=performance.now();const dt=Math.min(.05,(n-(loop.l||n))/1000);loop.l=n;update(simPaused()?0:dt);R.render(sc,cam)})();
+const PF={ft:new Float32Array(120),up:new Float32Array(120),i:0},AQ={e:16.7,cool:0,up:0,min:.7,on:true},FIV=1000/60;
+function adapt(ms,now){if(!AQ.on||now<AQ.cool)return;
+ if(AQ.e>24&&PR>AQ.min+.01){PR=Math.max(AQ.min,PR-.15);AQ.cool=now+4000;AQ.up=now+20000;size()}
+ else if(AQ.e<18.5&&PR<PRMAX-.01&&now>AQ.up){PR=Math.min(PRMAX,PR+.1);AQ.cool=now+8000;size()}}
+(function loop(){requestAnimationFrame(loop);const n=performance.now();
+ if(loop.nx===undefined)loop.nx=n;if(n<loop.nx-2)return;loop.nx+=FIV;if(loop.nx<n)loop.nx=n;
+ const ms=n-(loop.l||n-FIV);const dt=Math.min(.05,ms/1000);loop.l=n;
+ const u0=performance.now();update(simPaused()?0:dt);const u1=performance.now();
+ if((loop.c=(loop.c||0)+1)%2===0)R.shadowMap.needsUpdate=true;
+ R.render(sc,cam);
+ PF.ft[PF.i%120]=ms;PF.up[PF.i%120]=u1-u0;PF.i++;
+ AQ.e+=(Math.min(ms,100)-AQ.e)*.05;adapt(ms,n)})();
 {const L=document.createElement('div');L.id='lft';$('w').appendChild(L);L.append(document.querySelector('.hud'),$('op'),$('rcw'),$('cy'))}
 const UZ=[['Chica',.8],['Normal',1],['Grande',1.25],['Muy grande',1.5]];let uzi=1;try{const v=localStorage.getItem('mmui');uzi=v===null?1:+v}catch(e){}
 function uzApply(){document.documentElement.style.setProperty('--ui',UZ[uzi][1]);$('uz').textContent='🔍 Interfaz: '+UZ[uzi][0]}
 $('uz').onclick=()=>{uzi=(uzi+1)%4;try{localStorage.setItem('mmui',uzi)}catch(e){}uzApply();msg('Tamaño de interfaz: '+UZ[uzi][0])};uzApply();
-window.MM={save,get:()=>S};setInterval(save,5000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});setInterval(()=>{if(pos&&tab==2)enr()},500);applyUp();ui();
+window.MM={save,get:()=>S};
+/* ---- Panel de rendimiento: F3 o abrir con ?perf=1 ---- */
+(function(){let vis=false;const el=document.createElement('pre');
+ el.style.cssText='position:fixed;left:6px;top:6px;z-index:99999;margin:0;padding:6px 8px;background:rgba(0,0,0,.75);color:#9f9;font:11px/1.35 monospace;border-radius:6px;pointer-events:none;white-space:pre;display:none';document.body.appendChild(el);
+ const set=v=>{vis=v;el.style.display=v?'block':'none';try{localStorage.setItem('mmperf',v?'1':'0')}catch(e){}};
+ addEventListener('keydown',e=>{if(e.key==='F3'){e.preventDefault();set(!vis)}});
+ addEventListener('keydown',e=>{if(e.key==='F4'&&vis){e.preventDefault();AQ.on=!AQ.on}});
+ let on=/[?&]perf=1/.test(location.search);try{on=on||localStorage.getItem('mmperf')==='1'}catch(e){}if(on)set(true);
+ const q=(a,p)=>{const b=Array.from(a).sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(b.length*p))]};
+ setInterval(()=>{if(!vis||PF.i<30)return;const f=Array.from(PF.ft),a=f.reduce((x,y)=>x+y,0)/f.length,i=R.info,m=performance.memory;
+  el.textContent='FPS '+(1000/a).toFixed(0)+'   frame '+a.toFixed(1)+'ms  p95 '+q(f,.95).toFixed(1)+'  peor '+Math.max(...f).toFixed(1)+'\n'+
+  'update() '+(Array.from(PF.up).reduce((x,y)=>x+y,0)/120).toFixed(2)+'ms   resolución x'+PR.toFixed(2)+(AQ.on?' (auto)':' (fija)')+'\n'+
+  'geometrías '+i.memory.geometries+'  texturas '+i.memory.textures+'\n'+
+  'draw calls '+i.render.calls+'  triángulos '+i.render.triangles+(m?'\nmemoria JS '+(m.usedJSHeapSize/1048576).toFixed(1)+' MB':'')+'\nF3 ocultar · F4 auto-calidad'},500)})();setInterval(save,5000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});setInterval(()=>{if(pos&&tab==2)enr()},500);applyUp();ui();
 </script></body></html>
