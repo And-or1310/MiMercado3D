@@ -12,6 +12,7 @@ import Splash from './components/common/Splash'
 import ChoiceModal from './components/common/ChoiceModal'
 import AuthScreen from './components/Register/AuthScreen'
 import SyncBadge from './components/HUD/SyncBadge'
+import MainMenu from './components/Menu/MainMenu'
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
@@ -20,11 +21,18 @@ export default function App() {
   const [guest, setGuest] = useState(false)
 
   // Sin Supabase configurado: el juego funciona solo en local (como antes).
-  if (!supabaseEnabled) return <><GameFrame /><SyncBadge label="💾 Modo local" /></>
+  if (!supabaseEnabled) return <LocalPlay label="💾 Modo local" />
   if (loading) return <Splash />
   if (!session && !guest) return <AuthScreen onGuest={() => setGuest(true)} />
-  if (!session) return <><GameFrame /><SyncBadge label="💾 Sin cuenta" onLogin={() => setGuest(false)} /></>
+  if (!session) return <LocalPlay label="💾 Sin cuenta" onLogin={() => setGuest(false)} />
   return <CloudPlay key={session.user.id} session={session} />
+}
+
+/** Sin cuenta (o sin Supabase): menú de inicio y luego el juego. */
+function LocalPlay({ label, onLogin }: { label: string; onLogin?: () => void }) {
+  const [playing, setPlaying] = useState(false)
+  if (!playing) return <MainMenu onContinue={() => setPlaying(true)} onLogin={onLogin} />
+  return <><GameFrame onExit={() => setPlaying(false)} /><SyncBadge label={label} onLogin={onLogin} /></>
 }
 
 type Phase = 'sync' | 'choose' | 'error' | 'play'
@@ -130,18 +138,19 @@ function CloudPlay({ session }: { session: Session }) {
     )
   }
 
-  return <PlayView key={frameKey} uid={uid} token={tokenRef} init={init} onUseCloud={reloadFromCloud} onLogout={logout} />
+  return <PlayView key={frameKey} uid={uid} email={session.user.email ?? ''} token={tokenRef} init={init} onUseCloud={reloadFromCloud} onLogout={logout} />
 }
 
 interface PlayProps {
   uid: string
+  email: string
   token: React.MutableRefObject<string>
   init: Init
   onUseCloud: () => void
   onLogout: (flush: () => Promise<boolean>) => void
 }
 
-function PlayView({ uid, token, init, onUseCloud, onLogout }: PlayProps) {
+function PlayView({ uid, email, token, init, onUseCloud, onLogout }: PlayProps) {
   const frame = useRef<HTMLIFrameElement>(null)
   const sync = useCloudSync({
     uid, token: token.current, initRev: init.rev, initHash: init.hash,
@@ -149,6 +158,13 @@ function PlayView({ uid, token, init, onUseCloud, onLogout }: PlayProps) {
   })
   const [local, setLocal] = useState<GameState | null>(null)
   const [cloud, setCloud] = useState<GameState | null>(null)
+  const [playing, setPlaying] = useState(false)
+
+  // «Guardar y salir»: sube la partida a la nube y vuelve al menú de inicio
+  async function salirAlMenu() {
+    await sync.flush()
+    setPlaying(false)
+  }
 
   useEffect(() => {
     if (sync.status !== 'conflict') return
@@ -158,8 +174,14 @@ function PlayView({ uid, token, init, onUseCloud, onLogout }: PlayProps) {
 
   return (
     <>
-      <GameFrame ref={frame} />
-      <SyncBadge status={sync.status} lastSaved={sync.lastSaved} onSave={() => void sync.flush()} onLogout={() => onLogout(sync.flush)} />
+      {playing ? (
+        <>
+          <GameFrame ref={frame} onExit={() => void salirAlMenu()} />
+          <SyncBadge status={sync.status} lastSaved={sync.lastSaved} onSave={() => void sync.flush()} onLogout={() => onLogout(sync.flush)} />
+        </>
+      ) : (
+        <MainMenu cuenta={email} onContinue={() => setPlaying(true)} onLogout={() => onLogout(sync.flush)} />
+      )}
       {sync.status === 'conflict' && local && cloud && (
         <ChoiceModal
           title="Conflicto de guardado"

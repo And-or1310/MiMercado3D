@@ -11,7 +11,7 @@ EST.tutorialActivo = 0;
 
 EST.pasoTutorial = 0;
 
-const PASOS_TUTORIAL = [['¡Bienvenida a tu mercado! 🏪', 'Primero ponle nombre: aparecerá en un cartel gigante sobre tu tienda.'], ['Moverte y mirar 👀', 'Compu: WASD para caminar y mouse para mirar (clic en la pantalla).\nCelular: botones ⬆️⬇️ para caminar y arrastra el dedo para mirar.'], ['Pedir y recibir 📦', 'Pide cajas en la 💻 del mostrador (E frente a la caja). Llegan al muelle de descarga, afuera junto al mercado. Acércate a una caja y presiona E para cargarla, llévala al almacén (cuarto de la izquierda) y guárdala en un estante.'], ['Abrir y surtir 🗄️', 'En el almacén acércate a una caja y presiona E para abrirla. Luego mira un mueble y presiona E para acomodar. Cada mueble acepta solo ciertos productos, guarda varios tipos a la vez y tiene capacidad limitada. Gira los muebles para que la franja verde mire a los clientes.'], ['Cobrar, limpiar y... ¡mapaches! 🦝', 'Frente a la caja presiona E para abrir la compu: se actualiza sola con cada cliente. Si ves basura 💩 mantén presionada E un momento. Si llega un mapache ladrón, ¡golpéalo con Enter antes de que escape!'], ['Remodela a tu gusto 🔨', 'En ☰ Menú puedes Construir (muebles, objetos útiles, decoración, pisos y paredes), Ampliar el local. Desde el día 1 puedes contratar a Andy y desde el día 10 al resto del personal en la 💻 del mostrador (ahí también está el 📖 Manual). ¡Mucha suerte!']];
+const PASOS_TUTORIAL = [['¡Bienvenida a tu mercado! 🏪', 'Primero ponle nombre: aparecerá en un cartel gigante sobre tu tienda.'], ['Moverte y mirar 👀', 'Compu: WASD para caminar y mouse para mirar (clic en la pantalla).\nCelular: botones ⬆️⬇️ para caminar y arrastra el dedo para mirar.'], ['Pedir y recibir 📦', 'Pide cajas en la 💻 del mostrador (E frente a la caja). Llegan al muelle de descarga, afuera de la puerta trasera del almacén (cruza el almacén y sal por 🚪 ENTREGAS). Acércate a una caja y presiona E para cargarla, llévala al almacén (el cuarto contiguo al mostrador) y guárdala en un estante.'], ['Abrir y surtir 🗄️', 'En el almacén acércate a una caja y presiona E para abrirla. Luego mira un mueble y presiona E para acomodar. Cada mueble acepta solo ciertos productos, guarda varios tipos a la vez y tiene capacidad limitada. Gira los muebles para que la franja verde mire a los clientes.'], ['Cobrar, limpiar y... ¡mapaches! 🦝', 'Frente a la caja presiona E para abrir la compu: se actualiza sola con cada cliente. Si ves basura 💩 mantén presionada E un momento. Si llega un mapache ladrón, ¡golpéalo con Enter antes de que escape!'], ['Remodela a tu gusto 🔨', 'Con 🔨 Construir (muebles, objetos útiles, decoración, pisos y paredes) y 📐 Ampliar, arriba a la derecha, remodelas el local. Desde el día 1 puedes contratar a Andy y desde el día 10 al resto del personal en la 💻 del mostrador (ahí también está el 📖 Manual). ¡Mucha suerte!']];
 
 export function mostrarPasoTutorial() {
   const t = PASOS_TUTORIAL[EST.pasoTutorial];
@@ -58,12 +58,6 @@ export function arrancarTutorial() {
     EST.pasoTutorial = 0;
     $('mp').classList.remove('o');
     mostrarPasoTutorial();
-  };
-  $('mb').onclick = () => {
-    $('mp').classList.toggle('o');
-    try {
-      document.exitPointerLock();
-    } catch (e) {}
   };
 }
 

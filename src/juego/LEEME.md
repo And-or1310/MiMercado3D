@@ -510,3 +510,13 @@ Puente con React (window.MM), autoguardado y arranque final.
 - **Bate**: solo visible durante el golpe (`manoJugador.ts`).
 - **Campanita** (`campanita()` en estado.ts) cuando llega un cliente.
 - Prueba de humo opcional: `extras/humo.test.ts` (necesita `npm i -D jsdom`; copiar a `src/juego/humo.test.ts`).
+
+## Cambios recientes
+- `menu.ts`: menú de pausa centrado (M / ☰, ↑↓ Enter Esc). Construir, Ampliar y Dormir viven en el HUD (`#menu`); el menú solo tiene Continuar, Tutorial y Guardar y salir.
+- `ajustes.ts`: lee `mm-ajustes` (sensibilidad y modo de cámara); los edita el menú de inicio de React (`src/components/Menu/MainMenu.tsx`).
+- `materiales.ts`: texturas procedurales (madera, esmalte, metal, baldosa, yeso, concreto, lámina).
+- Muelle junto a la puerta trasera del almacén: constantes en `limites.ts` (`MUELLE_X/Y`, `PUERTA_TRASERA`, `PATIO`).
+- Puerta de cristal: cerrada solo impide ENTRAR desde la calle; desde adentro siempre se puede salir.
+- Acciones desde el menú de inicio: `localStorage['mm-accion']` = `reiniciar` | `prologo` (se consumen en `arranque.ts`).
+- `fusion.ts`: al terminar `reconstruirTienda()` une las piezas estáticas (pisos, paredes, muebles, productos) en una malla por material y tipo de sombra. No toca transparentes, el fantasma de construcción ni nada con `userData.noFusion`. Si añades una pieza que deba animarse o cambiar de material después de construirse, márcala con `userData.noFusion = true`.
+- Conserje (`personal.ts`): sin basura patrulla el local (`caminoDePatrulla`); con basura va a limpiarla.

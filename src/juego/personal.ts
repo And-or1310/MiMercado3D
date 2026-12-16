@@ -5,11 +5,11 @@
  */
 import { EST } from './nucleo'
 import { $, CAPACIDAD, buscarProducto, totalPiezas } from './datos'
-import { columnaPuerta, filaPuerta, mostrarMensaje, pitido } from './estado'
+import { columnaPuerta, filaPuerta, limitesActuales, mostrarMensaje, pitido } from './estado'
 import { escena, liberar, texturaEmoji } from './escena'
 import { crearPersona } from './persona'
 import { ESTANTES_ALMACEN, nivelEstanteLibre } from './almacen'
-import { DURACION_DIA, buscarCamino, clavesCajas, clavesEstantes } from './mundo'
+import { DURACION_DIA, buscarCamino, clavesCajas, clavesEstantes, esTransitable } from './mundo'
 import { dibujarPC } from './computadora'
 import { actualizarInterfaz } from './actualizar'
 
@@ -137,6 +137,25 @@ function moverAyudante(A, dt, sp) {
   return 1;
 }
 
+/** Siguiente punto de la ronda del conserje: una celda libre del local, lejos de donde está y fuera del paso de la puerta. */
+function caminoDePatrulla(A) {
+  const L = limitesActuales(),
+    ax = Math.round(A.x),
+    ay = Math.round(A.y),
+    c = [];
+  for (let x = L.x0; x <= L.x1; x++) for (let y = L.y0; y <= L.y1; y++) {
+    if (!esTransitable(x, y) || x == columnaPuerta() && y >= L.y1 - 1) continue;
+    if (Math.abs(x - ax) + Math.abs(y - ay) >= 3) c.push([x, y]);
+  }
+  for (let i = 0; i < 4 && c.length; i++) {
+    const j = Math.floor(Math.random() * c.length),
+      p = buscarCamino([ax, ay], c[j], true);
+    if (p && p.length) return p;
+    c.splice(j, 1);
+  }
+  return [];
+}
+
 function tareaAlmacenista(f) {
   const h = habilidad(f, 1),
     d = EST.partida.boxes.find(b => b.loc == 'dock');
@@ -242,6 +261,18 @@ export function actualizarPersonal(dt) {
         const [x, y] = A.k.split(',').map(Number);
         A.path = buscarCamino([Math.round(A.x), Math.round(A.y)], [x, y]);
         A.tm = 0;
+      }
+      if (!A.k) {
+        // sin basura que limpiar: recorre el local barriendo, para que no se quede parado en la puerta
+        if (A.path.length) mv = moverAyudante(A, dt, 1.2 + .1 * habilidad(f, 0));else {
+          A.tm += dt;
+          if (A.tm < A.espera - 1.2) A.wk = .2;
+          if (A.tm >= (A.espera || 0)) {
+            A.tm = 0;
+            A.espera = 1.5 + Math.random() * 3;
+            A.path = caminoDePatrulla(A);
+          }
+        }
       }
       if (A.k) {
         if (A.path.length) mv = moverAyudante(A, dt, 1.8 + .15 * habilidad(f, 0));else {
@@ -372,12 +403,12 @@ const datosGerente = () => {
     i: '🚀',
     t: 'Empieza aquí',
     s: 'Tu rutina de cada día',
-    b: [['h', 'Rutina del día'], ['n', ['Abre el local con el botón 🟢 de arriba a la izquierda, o con F junto a la puerta de cristal.', 'Pide cajas en 🛒 Pedidos (en esta compu). Llegan al muelle, afuera.', 'Llévalas al almacén, ábrelas con E y acomoda los productos en tus muebles.', 'Cuando alguien llegue al frente de la fila, cobra aquí en 💳. La pantalla se actualiza sola.', 'Si ves 💩, límpiala manteniendo E.', 'Al anochecer mira cuánto ganaste y cuánto pagaste de sueldos.']], ['tip', '¿Mucho trabajo? Contrata a <b>Andy</b> desde el día 1: hace de todo y solo cobra por hora.'], ['h', 'Lo que más importa'], ['l', ['⭐ <b>Reputación</b>: más estrellas = más clientes.', '💳 <b>Cambio exacto</b>: propina y estrellas.', '🧹 <b>Tienda limpia</b>: la basura espanta clientes.']]]
+    b: [['h', 'Rutina del día'], ['n', ['Abre el local con el botón 🟢 de arriba a la izquierda, o con F junto a la puerta de cristal.', 'Pide cajas en 🛒 Pedidos (en esta compu). Llegan al muelle, afuera de la puerta trasera del almacén.', 'Llévalas al almacén, ábrelas con E y acomoda los productos en tus muebles.', 'Cuando alguien llegue al frente de la fila, cobra aquí en 💳. La pantalla se actualiza sola.', 'Si ves 💩, límpiala manteniendo E.', 'Al anochecer mira cuánto ganaste y cuánto pagaste de sueldos.']], ['tip', '¿Mucho trabajo? Contrata a <b>Andy</b> desde el día 1: hace de todo y solo cobra por hora.'], ['h', 'Lo que más importa'], ['l', ['⭐ <b>Reputación</b>: más estrellas = más clientes.', '💳 <b>Cambio exacto</b>: propina y estrellas.', '🧹 <b>Tienda limpia</b>: la basura espanta clientes.']]]
   }, {
     i: '🚪',
     t: 'Puerta, noche y mejoras',
     s: 'Abrir, cerrar, dormir y crecer',
-    b: [['h', 'La puerta de cristal'], ['l', ['Junto a la puerta presiona <b>F</b> para abrir o cerrar el local. El letrero cambia entre ABIERTO y CERRADO.', 'Cerrado: nadie entra (ni tú puedes pasar). Ábrelo con F desde afuera o adentro.', 'No puedes cerrar si estás parado dentro del marco de la puerta.']], ['h', 'La noche'], ['p', 'A las <b>8:00 PM</b> cierra el día: se pagan sueldos y ves tu resumen. La noche dura un buen rato: no llegan clientes, así que aprovecha para surtir, limpiar y construir. En ☰ Menú puedes <b>😴 Dormir</b> para saltar al amanecer.'], ['h', 'Mejoras y desbloqueables'], ['l', ['En 💻 <b>⭐ Mejoras</b>, arriba (azul) están las mejoras por niveles: mayorista, marcas premium, cajas grandes, escoba, caja veloz…', 'Abajo (verde) pagas una sola vez para desbloquear frutas, verduras, más panes, refrigerados y muebles como la 🥬 Frutería o los pasillos.', 'Los muebles desbloqueados aparecen en 🔨 Construir. Ahí también puedes elegir su 🎨 color o usar 🖌️ Pintar.']]]
+    b: [['h', 'La puerta de cristal'], ['l', ['Junto a la puerta presiona <b>F</b> para abrir o cerrar el local. El letrero cambia entre ABIERTO y CERRADO.', 'Cerrado: nadie entra, pero tú siempre puedes salir. Para volver a entrar ábrelo con F desde afuera.', 'No puedes cerrar si estás parado dentro del marco de la puerta.']], ['h', 'La noche'], ['p', 'A las <b>8:00 PM</b> cierra el día: se pagan sueldos y ves tu resumen. La noche dura un buen rato: no llegan clientes, así que aprovecha para surtir, limpiar y construir. El botón <b>😴 Dormir</b> (arriba a la derecha) te lleva al amanecer.'], ['h', 'Mejoras y desbloqueables'], ['l', ['En 💻 <b>⭐ Mejoras</b>, arriba (azul) están las mejoras por niveles: mayorista, marcas premium, cajas grandes, escoba, caja veloz…', 'Abajo (verde) pagas una sola vez para desbloquear frutas, verduras, más panes, refrigerados y muebles como la 🥬 Frutería o los pasillos.', 'Los muebles desbloqueados aparecen en 🔨 Construir. Ahí también puedes elegir su 🎨 color o usar 🖌️ Pintar.']]]
   }, {
     i: '💳',
     t: 'Cobrar y dar cambio',
@@ -412,7 +443,7 @@ const datosGerente = () => {
     i: '📦',
     t: 'Cajas y almacén',
     s: 'Pedidos y muebles',
-    b: [['h', 'El camino de una caja'], ['n', ['La pides en 🛒 Pedidos (tarda ~20 s).', 'Llega al <b>muelle</b>, afuera del mercado.', 'La cargas con E y la llevas al <b>almacén</b>.', 'La guardas en un estante o la abres con E.', 'Acomodas los productos en tus muebles.']], ['l', ['Máximo <b>14 cajas</b> entre muelle, almacén y pedidos.', 'Mejora 💪 Fuerza de carga para llevar varias (cada una te hace 5% más lento).']], ['h', 'Tus muebles'], ['r', [['🗄️ Estante', 'hasta 3 productos · 16 pzas', ''], ['🍞 Panadería', 'hasta 2 productos · 10 pzas', ''], ['🧊 Refri', 'hasta 3 productos · 12 pzas', ''], ['🛒 Góndola doble', 'hasta 4 productos · 24 pzas · dos caras', ''], ['❄️ Refri isla', 'hasta 4 productos · 24 pzas · dos caras · x2', '']]], ['tip', 'La capacidad es total para todos los productos del mueble. Lo del refri se vende al <b>doble</b>.']]
+    b: [['h', 'El camino de una caja'], ['n', ['La pides en 🛒 Pedidos (tarda ~20 s).', 'Llega al <b>muelle</b>, afuera de la puerta trasera del almacén.', 'La cargas con E y la llevas al <b>almacén</b>.', 'La guardas en un estante o la abres con E.', 'Acomodas los productos en tus muebles.']], ['l', ['Máximo <b>14 cajas</b> entre muelle, almacén y pedidos.', 'Mejora 💪 Fuerza de carga para llevar varias (cada una te hace 5% más lento).']], ['h', 'Tus muebles'], ['r', [['🗄️ Estante', 'hasta 3 productos · 16 pzas', ''], ['🍞 Panadería', 'hasta 2 productos · 10 pzas', ''], ['🧊 Refri', 'hasta 3 productos · 12 pzas', ''], ['🛒 Góndola doble', 'hasta 4 productos · 24 pzas · dos caras', ''], ['❄️ Refri isla', 'hasta 4 productos · 24 pzas · dos caras · x2', '']]], ['tip', 'La capacidad es total para todos los productos del mueble. Lo del refri se vende al <b>doble</b>.']]
   }, {
     i: '🧾',
     t: 'Cajas y fila',

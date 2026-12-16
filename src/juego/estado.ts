@@ -82,6 +82,9 @@ export const mostrarMensaje = t => {
   const m = $('msg');
   m.textContent = t;
   m.className = (/😠|😕|No |Falta|Faltó|multa|Inspección|Ya tiene|Sin caja|Disponible|se cansó|Aún no|Ahí|Ese mueble|Máximo|escapó|Escapó|Mírala|Ocupado|lleno|fila de clientes/.test(t) ? 'bad ' : /\+\$|✅|🎉|¡Limpio|Desbloque|comprada|derrotado|exacto|Llegó|enviado|guardada|Abriste|Cargas|Contrataste|Subiste|Bajaste/.test(t) ? 'ok ' : '') + 's';
+  // con la computadora abierta el aviso sale a la derecha para no taparla
+  const pc = $('pos');
+  if (pc && !pc.hidden) m.classList.add('apc');
   m.style.animation = 'none';
   void m.offsetWidth;
   m.style.animation = '';

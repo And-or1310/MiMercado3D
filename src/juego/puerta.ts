@@ -2,7 +2,7 @@
 /**
  * Puerta — Puerta de cristal del mercado, letrero ABIERTO/CERRADO y la tecla F para abrir o cerrar el local.
  *  · Abierto: las hojas de cristal se recogen en la pared y el jugador pasa.
- *  · Cerrado: las hojas cierran el hueco y el JUGADOR no puede pasar (los clientes que ya estaban dentro sí salen).
+ *  · Cerrado: las hojas cierran el hueco y el JUGADOR no puede ENTRAR desde la calle (pero siempre puede salir; los clientes que ya estaban dentro también).
  *  · El letrero cuelga de la puerta y se ve igual de dentro y de fuera (brilla de noche).
  * La lógica de paso está en mundo.ts (esTransitable); aquí solo se dibuja y se alterna el estado.
  */
@@ -118,4 +118,4 @@ export function accionPuerta() {
 }
 
 /** Texto de ayuda para el recuadro de interacción cuando no hay otro objetivo. */
-export const textoPuerta = () => puertaCerca() ? EST.partida.open ? 'F: cerrar el local 🚪' : 'F: abrir el local 🚪' : '';
+export const textoPuerta = () => puertaCerca() ? EST.partida.open ? 'F: cerrar el local 🚪' : 'F: abrir el local 🚪 (o entra por la puerta del almacén ◀)' : '';

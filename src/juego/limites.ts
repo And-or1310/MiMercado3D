@@ -21,3 +21,11 @@ export const columnaPuertaDe = (l: Limites) => l.x0 + Math.ceil((l.x1 - l.x0 + 1
 
 /** Fila de la calle frente a la puerta (justo afuera del local). */
 export const filaPuertaDe = (l: Limites) => l.y1 + 1
+
+/** Muelle de descarga: celda (puede ser fraccionaria) afuera, junto a la puerta trasera del almacén. */
+export const MUELLE_X = -7.5
+export const MUELLE_Y = 3
+/** Puerta trasera del almacén (celda) y límites del patio de entregas (celdas, solo el jugador camina ahí). */
+export const PUERTA_TRASERA = { x: -5, y: 3 }
+export const X_MIN_MAPA = -9
+export const PATIO = { x0: -9, x1: -6, y0: 0 }

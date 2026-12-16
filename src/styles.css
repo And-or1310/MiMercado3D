@@ -11,3 +11,29 @@
 .mm-pill{font-size:11px;font-weight:600;color:var(--tx);background:#000b;border:1px solid var(--bd);border-radius:10px;padding:2px 8px;cursor:pointer}
 .mm-badge-menu{display:flex;flex-direction:column;gap:4px;background:#000d;border:2px solid var(--bd);border-radius:10px;padding:6px}
 .mm-badge-menu button{font:inherit;font-size:13px;color:var(--tx);background:#2a1b33;border:1px solid var(--bd);border-radius:8px;padding:5px 10px;cursor:pointer}
+
+/* ---- Menú de inicio ---- */
+.mm-inicio{overflow:auto;background:radial-gradient(circle at 50% 28%,#5b3d6b,#241530 70%,#120a19)}
+.mm-flota{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.mm-flota span{position:absolute;bottom:-60px;left:calc(var(--i)*13% + 3%);font-size:clamp(28px,5vw,46px);opacity:.28;animation:mmSube calc(14s + var(--i)*1.7s) linear infinite;animation-delay:calc(var(--i)*-2.3s)}
+@keyframes mmSube{to{transform:translateY(-120vh) rotate(25deg)}}
+.mm-menu{position:relative;display:flex;flex-direction:column;gap:10px;width:min(92vw,380px);margin:auto;text-align:center}
+.mm-logo{font-size:64px;filter:drop-shadow(0 6px 10px #000a)}
+.mm-titulo{margin:0 0 8px;font-size:clamp(26px,6vw,36px);text-shadow:0 3px 0 #000a,0 0 22px #ff6fae88}
+.mm-big{font:inherit;font-size:18px;font-weight:800;color:var(--tx);padding:13px 16px;border-radius:16px;border:2px solid var(--bd);background:linear-gradient(#4b3358,#392545);box-shadow:0 4px 0 #1b1022;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .1s}
+.mm-big small{font-size:12px;font-weight:600;opacity:.85}
+.mm-big.on{background:linear-gradient(#ff8ec0,#ff6fae);border-color:#fff}
+.mm-big:hover,.mm-big:focus-visible{outline:none;border-color:#fff;transform:translateY(-2px) scale(1.02)}
+.mm-peligro{background:linear-gradient(#7a1f2e,#4a0f1a);border-color:#ff7a8a}
+.mm-pie{margin:6px 0 0;font-size:12px;opacity:.75}
+.mm-ajustes{gap:14px;padding:18px 0}
+.mm-fila{display:flex;flex-direction:column;gap:6px;text-align:left;background:#0003;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700}
+.mm-fila small{font-weight:500;opacity:.8}
+.mm-fila input[type=range]{width:100%;accent-color:var(--ac);padding:0;border:0;background:none}
+.mm-fila input[type=range]:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.mm-seg{display:flex;gap:6px;flex-wrap:wrap}
+.mm-seg button{flex:1;min-width:70px;font:inherit;font-size:13px;font-weight:700;color:var(--tx);padding:8px 6px;border-radius:10px;border:2px solid var(--bd);background:#2a1b33;cursor:pointer}
+.mm-seg button.on{background:var(--ac);border-color:#fff}
+.mm-seg button:focus-visible{outline:2px solid #fff}
+.mm-acciones{background:none;border:0;padding:0}
+.mm-acciones .mm-big{font-size:15px;padding:10px}

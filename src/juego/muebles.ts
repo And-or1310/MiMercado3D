@@ -11,6 +11,7 @@ import { limitesActuales } from './estado'
 import { bloque, cacheTexturas, texturaProducto } from './piezas'
 import { FORMAS_PRODUCTO, letrero, texturaCartel } from './iconos'
 import { colorDe, oscurecer } from './coloresMuebles'
+import { texCeramica, texEsmalte, texMadera, texMetal } from './materiales'
 
 const cacheGeomProducto = {};
 
@@ -95,15 +96,11 @@ const franjasDobles = bx => {
 
 export function construirGondola(c, bx, fg) {
   const col = colorDe(c),
-    wd = col != null ? col : cacheTexturas.wd1_1 || 0xb07a4a;
+    wd = texMadera(col != null ? col : 0xb07a4a);
   bx(1.8, 1.8, .1, wd, 0, .9, 0);
   bx(.1, 1.8, .9, wd, -.85, .9, 0);
   bx(.1, 1.8, .9, wd, .85, .9, 0);
   [.05, .9, 1.75].forEach(h => bx(1.8, .08, .9, wd, 0, h, 0));
-  [.47, -.47].forEach(z => {
-    bx(1.7, .06, .05, 0xff6fae, 0, .12, z);
-    bx(1.7, .06, .05, 0xff6fae, 0, .97, z);
-  });
   apilarDobleCara(c, fg, [.09, .94], 4, .38, .24);
   rotuloMueble(c, fg, 2.2);
   franjasDobles(bx);
@@ -111,15 +108,15 @@ export function construirGondola(c, bx, fg) {
 
 export function construirIslaRefri(c, bx, fg) {
   const col = colorDe(c),
-    w = col != null ? col : 0xe8f1f5,
-    wb = col != null ? oscurecer(col, .88) : 0xcfe3ea;
+    w = texEsmalte(col != null ? col : 0xe8f1f5),
+    wb = texEsmalte(col != null ? oscurecer(col, .88) : 0xcfe3ea);
   bx(1.8, 2.1, .1, wb, 0, 1.05, 0);
   bx(.1, 2.1, .9, w, -.85, 1.05, 0);
   bx(.1, 2.1, .9, w, .85, 1.05, 0);
   bx(1.8, .15, .9, w, 0, 2.1, 0);
-  bx(1.8, .2, .9, 0x607d8b, 0, .1, 0);
+  bx(1.8, .2, .9, texMetal(0x607d8b), 0, .1, 0);
   [.42, -.42].forEach(z => bx(1.6, .05, .05, 0x66e0ff, 0, 1.98, z));
-  [.2, .82, 1.44].forEach(y => bx(1.7, .03, .8, 0xb0bec5, 0, y, 0));
+  [.2, .82, 1.44].forEach(y => bx(1.7, .03, .8, texMetal(0xb0bec5), 0, y, 0));
   [.45, -.45].forEach(z => {
     const g = bx(1.7, 1.8, .04, 0x9fd8ff, 0, 1.1, z);
     g.material.transparent = true;
@@ -133,13 +130,11 @@ export function construirIslaRefri(c, bx, fg) {
 
 export function construirEstante(c, bx, fg) {
   const col = colorDe(c),
-    wd = col != null ? col : cacheTexturas.wd1_1 || 0xb07a4a;
+    wd = texMadera(col != null ? col : 0xb07a4a);
   bx(1.8, 1.8, .12, wd, 0, .9, -.4);
   bx(.1, 1.8, .9, wd, -.85, .9, 0);
   bx(.1, 1.8, .9, wd, .85, .9, 0);
   [.05, .9, 1.75].forEach(h => bx(1.8, .08, .9, wd, 0, h, 0));
-  bx(1.7, .06, .05, 0xff6fae, 0, .12, .47);
-  bx(1.7, .06, .05, 0xff6fae, 0, .97, .47);
   apilarProductos(c, fg, [.09, .94], 4, 2, .38, .28, .1);
   rotuloMueble(c, fg, 2.2);
   franjasMueble(bx);
@@ -147,17 +142,17 @@ export function construirEstante(c, bx, fg) {
 
 export function construirPanaderia(c, bx, fg) {
   const col = colorDe(c);
-  bx(1.8, .6, .9, col != null ? col : 0xb9773e, 0, .3, 0);
-  bx(1.9, .08, 1, 0x5d3a1a, 0, .64, 0);
+  bx(1.8, .6, .9, texMadera(col != null ? col : 0xb9773e), 0, .3, 0);
+  bx(1.9, .08, 1, texMadera(0x5d3a1a), 0, .64, 0);
   [.82, 1.3].forEach((y, i) => {
     const t = bx(1.7, .05, .7, 0xf3e2c4, 0, y, .05);
     t.rotation.x = -.2;
   });
-  [-.85, .85].forEach(a => [-.4, .4].forEach(b => bx(.05, 1.2, .05, 0xcfd8dc, a, 1.25, b)));
+  [-.85, .85].forEach(a => [-.4, .4].forEach(b => bx(.05, 1.2, .05, texMetal(0xcfd8dc), a, 1.25, b)));
   const g = bx(1.8, 1.2, .04, 0x9fd8ff, 0, 1.25, .43);
   g.material.transparent = true;
   g.material.opacity = .2;
-  bx(1.9, .1, 1, col != null ? oscurecer(col, .85) : 0xe8a33b, 0, 1.9, 0);
+  bx(1.9, .1, 1, texEsmalte(col != null ? oscurecer(col, .85) : 0xe8a33b), 0, 1.9, 0);
   apilarProductos(c, fg, [.86, 1.34], 5, 1, .32, 0, .1);
   rotuloMueble(c, fg, 2.45);
   franjasMueble(bx);
@@ -165,20 +160,20 @@ export function construirPanaderia(c, bx, fg) {
 
 export function construirRefri(c, bx, fg) {
   const col = colorDe(c),
-    w = col != null ? col : 0xe8f1f5,
-    wb = col != null ? oscurecer(col, .88) : 0xcfe3ea;
+    w = texEsmalte(col != null ? col : 0xe8f1f5),
+    wb = texEsmalte(col != null ? oscurecer(col, .88) : 0xcfe3ea);
   bx(1.8, 2.1, .1, wb, 0, 1.05, -.4);
   bx(.1, 2.1, .9, w, -.85, 1.05, 0);
   bx(.1, 2.1, .9, w, .85, 1.05, 0);
   bx(1.8, .15, .9, w, 0, 2.1, 0);
-  bx(1.8, .2, .9, 0x607d8b, 0, .1, 0);
+  bx(1.8, .2, .9, texMetal(0x607d8b), 0, .1, 0);
   bx(1.6, .05, .05, 0x66e0ff, 0, 1.98, .42);
-  [.2, .82, 1.44].forEach(y => bx(1.7, .03, .8, 0xb0bec5, 0, y, 0));
+  [.2, .82, 1.44].forEach(y => bx(1.7, .03, .8, texMetal(0xb0bec5), 0, y, 0));
   const g = bx(1.7, 1.8, .04, 0x9fd8ff, 0, 1.1, .45);
   g.material.transparent = true;
   g.material.opacity = .22;
   [-.85, .85].forEach(a => bx(.08, 1.9, .06, 0xffffff, a, 1.1, .46));
-  bx(.06, .8, .08, 0x90a4ae, .7, 1.1, .52);
+  bx(.06, .8, .08, texMetal(0x90a4ae), .7, 1.1, .52);
   apilarProductos(c, fg, [.22, .84, 1.46], 4, 1, .4, 0, .05);
   rotuloMueble(c, fg, 2.5);
   franjasMueble(bx);
@@ -186,8 +181,9 @@ export function construirRefri(c, bx, fg) {
 
 export function construirFruteria(c, bx, fg) {
   const col = colorDe(c),
-    m = col != null ? col : 0xb07a4a,
-    d = oscurecer(m, .8);
+    mc = col != null ? col : 0xb07a4a,
+    m = texMadera(mc),
+    d = texMadera(oscurecer(mc, .8));
   bx(1.8, .55, .95, m, 0, .28, 0);
   bx(1.9, .06, 1.05, d, 0, .58, 0);
   bx(1.8, 1.9, .08, d, 0, .95, -.45);
@@ -205,7 +201,7 @@ export function construirFruteria(c, bx, fg) {
 
 export function construirPlanta(c, bx, fg) {
   const col = colorDe(c);
-  bx(.62, .5, .62, col != null ? col : 0xc2703a, 0, .25, 0);
+  bx(.62, .5, .62, texCeramica(col != null ? col : 0xc2703a), 0, .25, 0);
   bx(.5, .05, .5, 0x4e342e, 0, .52, 0);
   [[0, 1.0, 0, .4], [.26, .78, .1, .3], [-.26, .82, -.1, .3], [.05, 1.35, -.05, .28]].forEach(([x, y, z, r]) => {
     const f = new Mesh(new SphereGeometry(r, 10, 8), materialLambert(0x3f9e4d));

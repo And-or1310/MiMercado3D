@@ -52,7 +52,7 @@ function accionar() {
   const g = objetivoMirada();
   if (g && (g.t == 'mapache' || g.t == 'mapacheFuera')) return;
   if (!g && cercaDeCaja()) return mostrarMensaje('Mira la computadora del mostrador 💻 para cobrar (acércate de frente)');
-  if (!g) return mostrarMensaje(ultimaCajaCargada() ? 'Lleva la caja al 📦 almacén (cuarto de la izquierda) y ponla en un estante' : 'Acércate y mira un estante 🗄️ o una caja 📦');
+  if (!g) return mostrarMensaje(ultimaCajaCargada() ? 'Lleva la caja al 📦 almacén (cuarto contiguo al mostrador) y ponla en un estante' : 'Acércate y mira un estante 🗄️ o una caja 📦');
   if (g.t == 'caja') return abrirCaja();
   if (g.t == 'mess') return iniciarLimpieza(g.k);
   if (g.t == 'box') {

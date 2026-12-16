@@ -27,6 +27,8 @@ import * as m_rendimiento from './rendimiento'
 import * as m_bucle from './bucle'
 import * as m_tamanoInterfaz from './tamanoInterfaz'
 import * as m_arranque from './arranque'
+import * as m_ajustes from './ajustes'
+import * as m_menu from './menu'
 
 // Orden de arranque = orden original del script (los efectos secundarios se ejecutan aquí, en orden)
 m_estado.arrancarEstado()
@@ -40,6 +42,8 @@ m_actualizar.arrancarActualizar()
 m_ampliar.arrancarAmpliar()
 m_controles.arrancarControles()
 m_tutorial.arrancarTutorial()
+m_ajustes.arrancarAjustes()
+m_menu.arrancarMenu()
 m_prologo.arrancarPrologo()
 m_raton.arrancarRaton()
 m_rendimiento.arrancarRendimiento()

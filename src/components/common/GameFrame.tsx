@@ -10,7 +10,7 @@ function focoEnLaApp(): boolean {
 }
 
 /** El motor del juego (Three.js) corre aislado en su propio documento: al desmontarlo el navegador libera TODA su memoria. */
-const GameFrame = forwardRef<HTMLIFrameElement>(function GameFrame(_p, ref) {
+const GameFrame = forwardRef<HTMLIFrameElement, { onExit?: () => void }>(function GameFrame({ onExit }, ref) {
   const interno = useRef<HTMLIFrameElement | null>(null)
 
   const asignar = useCallback((el: HTMLIFrameElement | null) => {
@@ -40,6 +40,16 @@ const GameFrame = forwardRef<HTMLIFrameElement>(function GameFrame(_p, ref) {
       document.removeEventListener('visibilitychange', alVolver)
     }
   }, [enfocar])
+
+  // «Guardar y salir» del menú del juego avisa con un mensaje: volvemos al menú de inicio
+  useEffect(() => {
+    if (!onExit) return
+    const alMensaje = (e: MessageEvent) => {
+      if (e.origin === window.location.origin && e.data && e.data.mm === 'salir') onExit()
+    }
+    window.addEventListener('message', alMensaje)
+    return () => window.removeEventListener('message', alMensaje)
+  }, [onExit])
 
   return (
     <iframe

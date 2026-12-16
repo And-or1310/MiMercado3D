@@ -196,7 +196,7 @@ function dibujarPedidos() {
     np = EST.partida.orders.length,
     nb = EST.partida.boxes.length,
     cap = p => Object.keys(PERMITIDOS).filter(t => PERMITIDOS[t].includes(p)).map(t => MUEBLES[t][0] + ' ' + CAPACIDAD[t]).join(' · ');
-  el.innerHTML = '<div class="inf"><span>🚚 Los pedidos llegan al <b>muelle de descarga</b> (afuera, junto al mercado) en ~' + (20 - 4 * EST.partida.up.dl) + ' s.</span><b>Cajas: ' + (nb + np) + '/14</b></div><div class="grid grid4">' + productosDisponibles().map(p => {
+  el.innerHTML = '<div class="inf"><span>🚚 Los pedidos llegan al <b>muelle de descarga</b> (afuera, junto a la puerta trasera del almacén) en ~' + (20 - 4 * EST.partida.up.dl) + ' s.</span><b>Cajas: ' + (nb + np) + '/14</b></div><div class="grid grid4">' + productosDisponibles().map(p => {
     const q = EST.cantidadesPedido[p] || 1;
     return '<div class="pcard"><img src="' + iconoURL(p) + '"><b>' + PRODUCTOS[p][2] + '</b><div class="tag"><i>📦 ' + piezasPorCaja(PIEZAS_POR_CAJA[p], EST.partida.up) + ' pzas</i><i>💲 $' + costoCaja(PRODUCTOS[p][0], PIEZAS_POR_CAJA[p], EST.partida.up) + '</i></div><small>Vendes a $' + precioVenta(PRODUCTOS[p][1], EST.partida.up) + ' c/u (frío x2)</small><small>Cabe en: ' + cap(p) + '</small><div class="qt"><button data-m="' + p + '">−</button><b>' + q + '</b><button data-a="' + p + '">＋</button></div><button class="buy" data-o="' + p + '">Pedir · $' + costoCaja(PRODUCTOS[p][0], PIEZAS_POR_CAJA[p], EST.partida.up) * q + '</button></div>';
   }).join('') + '</div><div id="enr"></div>';
@@ -281,6 +281,10 @@ export function cerrarCaja() {
 }
 
 export function arrancarComputadora() {
+  // clic fuera del monitor (en el fondo oscuro) cierra la pantalla, igual que ✖ o Esc
+  $('pos').addEventListener('pointerdown', e => {
+    if (e.target === $('pos')) cerrarCaja();
+  });
   [1, 2, 5, 10, 20, 50, 100, 200].forEach(d => {
     const b = document.createElement('button');
     b.textContent = '$' + d;

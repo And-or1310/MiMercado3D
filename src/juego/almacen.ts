@@ -9,6 +9,8 @@ import { limitesActuales } from './estado'
 import { geometriaCaja, materialLambert } from './escena'
 import { bloque, ruido, texturaCanvas } from './piezas'
 import { DIBUJOS_ICONO, letrero } from './iconos'
+import { texConcreto, texLamina, texMadera, texMetal } from './materiales'
+import { MUELLE_X, MUELLE_Y } from './limites'
 
 export const ESTANTES_ALMACEN = [];
 
@@ -21,7 +23,8 @@ export const ultimaCajaCargada = () => {
 
 export const capacidadCarga = () => 1 + (EST.partida.up.car || 0);
 
-export const posicionMuelle = () => [limitesActuales().x1 + 3.5, limitesActuales().y1 + 3];
+/** El muelle está afuera, pegado a la puerta trasera del almacén (lado izquierdo del mercado). */
+export const posicionMuelle = () => [MUELLE_X, MUELLE_Y];
 
 export const ranuraMuelleLibre = () => {
   for (let i = 0; i < 6; i++) if (!EST.partida.boxes.some(b => b.loc == 'dock' && b.slot == i)) return i;
@@ -72,26 +75,44 @@ export function mallaCaja(b, x, y, z, g = EST.grupoTienda) {
 }
 
 export function construirAlmacen() {
-  const cn = texturaCanvas('whw', 64, (x, s) => {
-      x.fillStyle = '#8d949c';
-      x.fillRect(0, 0, s, s);
-      x.strokeStyle = '#6f757c';
-      for (let i = 0; i < 4; i++) {
-        x.strokeRect(0, i * 16, s, 16);
-      }
-      ruido(x, s, 'rgba(0,0,0,A)', .15, 80);
-    }, 4, 1),
-    fl = texturaCanvas('whf', 64, (x, s) => {
-      x.fillStyle = '#b9b4a8';
-      x.fillRect(0, 0, s, s);
-      x.strokeStyle = '#9a958a';
-      x.strokeRect(0, 0, s, s);
-    }, 5, 4);
+  const cn = texLamina(4, 1),
+    fl = texConcreto(4, 4);
   bloque(8, .1, 8, fl, -5, .03, 5);
   bloque(2, .1, 2, fl, 0, .03, 6);
   bloque(8, .2, 8, 0xdddddd, -5, 3.1, 5);
   bloque(8, 3, 2, cn, -5, 1.5, 0);
-  bloque(2, 3, 12, cn, -10, 1.5, 5);
+  // pared trasera (oeste) con hueco para la puerta trasera del almacén (z 5…7, celda y = 3)
+  bloque(2, 3, 6, cn, -10, 1.5, 2);
+  bloque(2, 3, 4, cn, -10, 1.5, 9);
+  bloque(2, .8, 2, cn, -10, 2.6, 6);
+  bloque(2.2, 2.2, .2, 0x455a64, -10, 1.1, 5.1);
+  bloque(2.2, 2.2, .2, 0x455a64, -10, 1.1, 6.9);
+  bloque(2.2, .2, 2, 0x455a64, -10, 2.1, 6);
+  bloque(2, .05, 2, 0x5b6068, -10, .05, 6);
+  // dos hojas de acero abiertas hacia afuera (se nota que es una puerta) y una lámpara sobre el dintel
+  [5.05, 6.95].forEach(z => {
+    bloque(1, 2.05, .08, texMetal(0x6f8794), -11.5, 1.05, z);
+    bloque(.08, .08, .3, 0xd0d4da, -11.5, 1.05, z + (z < 6 ? .4 : -.4));
+  });
+  bloque(.3, .12, .5, 0xffd54a, -11.2, 2.3, 6);
+  // camino de concreto desde la banqueta hasta la puerta trasera, para encontrarla fácil
+  {
+    const z0 = 6, z1 = 2 * (limitesActuales().y1 + 1) + 4, rl = Math.max(2, (z1 - z0) / 3);
+    bloque(3, .05, z1 - z0, texConcreto(1, rl), -13.5, .0, (z0 + z1) / 2);
+  }
+  {
+    const g = letrero('◀ ENTRADA AL ALMACÉN', 3.2, '#2f6f4f');
+    g.position.set(-9.6, 2.5, 11.6 + 0);
+    EST.grupoTienda.add(g);
+  }
+  {
+    const t = letrero('🚪 ENTREGAS', 2.2, '#2f6f4f');
+    t.position.set(-11.4, 2.55, 6);
+    EST.grupoTienda.add(t);
+    const t2 = letrero('🚪 ENTREGAS', 2.2, '#2f6f4f');
+    t2.position.set(-8.6, 2.55, 6);
+    EST.grupoTienda.add(t2);
+  }
   bloque(8, 3, 2, cn, -5, 1.5, 10);
   bloque(.2, 2.5, 2, 0x8a8f98, 0, 1.25, 4);
   bloque(.06, .3, .06, 0x333, .2, 1.2, 4.6);
@@ -124,8 +145,10 @@ export function construirMuelle() {
   const d = posicionMuelle(),
     X = 2 * d[0],
     Z = 2 * d[1];
-  bloque(3.6, .15, 2.2, 0xc58b4a, X, .2, Z);
-  [-1.4, 0, 1.4].forEach(a => bloque(.4, .15, 2.2, 0x8a5a2b, X + a, .07, Z));
+  // losa de concreto que une la puerta trasera con el muelle
+  bloque(9, .06, 5, texConcreto(4, 2), X + 2.6, .0, Z);
+  bloque(3.6, .15, 2.2, texMadera(0xc58b4a), X, .2, Z);
+  [-1.4, 0, 1.4].forEach(a => bloque(.4, .15, 2.2, texMadera(0x8a5a2b), X + a, .07, Z));
   [-1.9, 1.9].forEach(a => [-1.2, 1.2].forEach(b => bloque(.12, 2.8, .12, 0xd0d4da, X + a, 1.4, Z + b)));
   bloque(4.2, .12, 2.8, texturaCanvas('dkr', 64, (x, s) => {
     for (let i = 0; i < 8; i++) {

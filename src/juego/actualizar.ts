@@ -27,8 +27,22 @@ import { bloquearAccionesTemporalmente, cancelarMovimiento, casillaMirada, direc
 import { resaltarMarcasFila } from './marcasPiso'
 import { iniciarPrologo } from './prologo'
 import { costoAmpliacion } from './ampliacion'
+import { leerAjustes } from './ajustes'
 
 export function actualizarJuego(dt) {
+  // red de seguridad: con una pantalla abierta (compu, ampliación, tutorial, prólogo, menú) el ratón nunca queda capturado
+  if (document.pointerLockElement && (juegoPausado() || EST.prologoActivo)) {
+    try {
+      document.exitPointerLock();
+    } catch (e) {}
+  }
+  // cámara con las flechas (ajuste «Cámara con flechas»)
+  const gt = EST.giroTeclas;
+  if (gt && (gt.l || gt.r || gt.u || gt.d) && !EST.cajaAbierta) {
+    const vc = 2.2 * leerAjustes().sens * dt;
+    EST.giro += ((gt.l ? 1 : 0) - (gt.r ? 1 : 0)) * vc;
+    EST.inclinacion = Math.max(-1.2, Math.min(1.2, EST.inclinacion + ((gt.u ? 1 : 0) - (gt.d ? 1 : 0)) * vc * .7));
+  }
   const f = direccionMirada(),
     rt = [Math.cos(EST.giro), -Math.sin(EST.giro)];
   const fw = (EST.teclas.u ? 1 : 0) - (EST.teclas.d ? 1 : 0),
@@ -277,6 +291,12 @@ export function arrancarActualizar() {
   };
   $('rst').onclick = () => {
     if (!confirm('¿Reiniciar todo? Perderás tu progreso y empezarás desde cero.')) return;
+    reiniciarPartida();
+  };
+}
+
+/** Empieza una partida desde cero (la usan el botón oculto «Reiniciar» y el menú de inicio → Ajustes → Reiniciar). */
+export function reiniciarPartida() {
     if (EST.mapache) {
       escena.remove(EST.mapache.m);
       liberar(EST.mapache.m);
@@ -326,7 +346,6 @@ export function arrancarActualizar() {
     try {
       localStorage.removeItem('mm6t');
     } catch (e) {}
-    iniciarPrologo(1);
-  };
+  iniciarPrologo(1);
 }
 

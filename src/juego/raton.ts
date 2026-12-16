@@ -7,6 +7,7 @@ import { EST } from './nucleo'
 import { lienzo } from './escena'
 import { iniciarLimpieza, juegoPausado, pulsado } from './mundo'
 import { ejecutarAccion, objetivoMirada } from './interaccion'
+import { camaraConFlechas, leerAjustes } from './ajustes'
 
 EST.toquePuntero = null;
 
@@ -35,6 +36,8 @@ export function arrancarRaton() {
   lienzo.addEventListener('pointermove', e => {
     const lk = document.pointerLockElement == lienzo;
     if (!lk && !EST.toquePuntero) return;
+    // modo «cámara con flechas»: el ratón no gira la cámara (el dedo en pantalla táctil sí)
+    if (e.pointerType == 'mouse' && camaraConFlechas()) return;
     let mx, my;
     if (lk) {
       mx = e.movementX;
@@ -46,9 +49,19 @@ export function arrancarRaton() {
       EST.toquePuntero.y = e.clientY;
     }
     EST.movimientoPuntero += Math.abs(mx) + Math.abs(my);
-    EST.giro -= mx * .005;
-    EST.inclinacion = Math.max(-1.2, Math.min(1.2, EST.inclinacion - my * .005));
+    const k = .005 * leerAjustes().sens;
+    EST.giro -= mx * k;
+    EST.inclinacion = Math.max(-1.2, Math.min(1.2, EST.inclinacion - my * k));
   });
+  // soltar el botón fuera del lienzo (p. ej. sobre una pantalla que se abrió) no debe dejar la acción «pulsada»
+  addEventListener('pointerup', () => {
+    pulsado.p = 0;
+  });
+  addEventListener('blur', () => {
+    pulsado.p = 0;
+  });
+  // el menú contextual del navegador no tiene nada que hacer en el juego
+  lienzo.addEventListener('contextmenu', e => e.preventDefault());
   lienzo.addEventListener('pointercancel', () => {
     pulsado.p = 0;
     EST.toquePuntero = null;
@@ -58,7 +71,9 @@ export function arrancarRaton() {
     if (EST.toquePuntero && EST.movimientoPuntero < 6) {
       if (!EST.toquePuntero.ms) ejecutarAccion();
       try {
-        if (!('ontouchstart' in window)) lienzo.requestPointerLock();
+        // la acción pudo abrir la compu, la ampliación, el tutorial o el prólogo (que sueltan el ratón):
+        // no se vuelve a capturar el puntero mientras haya una pantalla abierta
+        if (!('ontouchstart' in window) && !camaraConFlechas() && !juegoPausado() && !EST.prologoActivo) lienzo.requestPointerLock();
       } catch (e) {}
     }
     EST.toquePuntero = null;

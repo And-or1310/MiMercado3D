@@ -6,7 +6,8 @@
 import { EST } from './nucleo'
 import { guardarLocal } from './estado'
 import { aplicarMejoras, dibujarEnCamino } from './computadora'
-import { actualizarInterfaz, actualizarJuego } from './actualizar'
+import { actualizarInterfaz, actualizarJuego, reiniciarPartida } from './actualizar'
+import { iniciarPrologo } from './prologo'
 import { pulsado } from './mundo'
 import { reiniciarRelojBucle } from './bucle'
 
@@ -52,5 +53,13 @@ export function arrancarArranque() {
   }, 500);
   aplicarMejoras();
   actualizarInterfaz();
+  // acciones pedidas desde el menú de inicio (Ajustes): reiniciar la partida o ver el prólogo
+  try {
+    const acc = localStorage.getItem('mm-accion');
+    if (acc) {
+      localStorage.removeItem('mm-accion');
+      if (acc == 'reiniciar') reiniciarPartida();else if (acc == 'prologo') iniciarPrologo(0);
+    }
+  } catch (e) {}
 }
 

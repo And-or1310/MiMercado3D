@@ -16,6 +16,8 @@ import { construirPuertaCristal } from './puerta'
 import { construirAlmacen, construirMuelle } from './almacen'
 import { arbol, texturaPared } from './mundo'
 import { construirMarcasFila } from './marcasPiso'
+import { texBaldosa, texMadera } from './materiales'
+import { fusionarEstatico } from './fusion'
 
 /**
  * Computadora del mostrador. El operador (jugador o cajero) está detrás del mostrador, del lado −z;
@@ -81,17 +83,7 @@ export function reconstruirTienda() {
     x.fillStyle = '#f5d142';
     x.fillRect(8, 30, 30, 4);
   }, 15, 1), 0, -.05, Zw + 9.5);
-  const ft = texturaCanvas('f' + EST.partida.floor, 64, (x, s) => {
-    x.fillStyle = COLORES_PISO[EST.partida.floor];
-    x.fillRect(0, 0, s, s);
-    x.fillStyle = 'rgba(0,0,0,.08)';
-    x.fillRect(0, 0, s / 2, s / 2);
-    x.fillRect(s / 2, s / 2, s / 2, s / 2);
-    ruido(x, s, 'rgba(0,0,0,A)', .08, 80);
-    x.strokeStyle = 'rgba(0,0,0,.25)';
-    x.lineWidth = 2;
-    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) x.strokeRect(i * s / 2, j * s / 2, s / 2, s / 2);
-  }, sw / 2, EST.partida.sh / 2);
+  const ft = texBaldosa(COLORES_PISO[EST.partida.floor], sw / 2, EST.partida.sh / 2);
   const fl = new Mesh(new PlaneGeometry(F.ancho, F.fondo), new MeshLambertMaterial({
     map: ft
   }));
@@ -108,14 +100,7 @@ export function reconstruirTienda() {
     x.fillStyle = 'rgba(0,0,0,.35)';
     x.fillRect(0, s * .88, s, s * .12);
   });
-  const wd = texturaCanvas('wd', 64, (x, s) => {
-    x.fillStyle = '#b07a4a';
-    x.fillRect(0, 0, s, s);
-    for (let i = 0; i < 14; i++) {
-      x.fillStyle = 'rgba(60,30,10,' + Math.random() * .25 + ')';
-      x.fillRect(0, Math.random() * s, s, 1.5);
-    }
-  });
+  const wd = texMadera(0xb07a4a);
   pared(P.atras);
   pared(P.izqFondo);
   pared(P.izqFrente);
@@ -147,7 +132,7 @@ export function reconstruirTienda() {
   }, sw + 1, 1), L.x0 + L.x1, 3.25, Zw + 1.1);
   aw.rotation.x = .3;
   for (let i = 0; i < 10; i++) arbol(-14 + i * 7 + i % 2 * 2, -7 - i % 3 * 2 + 2 * (L.y0 - 1));
-  arbol(-12, Zw + 1);
+  arbol(-24, Zw + 1);
   arbol(2 * L.x1 + 14, Zw + 1);
   for (let i = 0; i < 4; i++) {
     const cl = sprite('☁️', 9);
@@ -179,20 +164,17 @@ export function reconstruirTienda() {
       fi.position.set(-.65, 1.1 + fh / 2, .1);
       fg.add(fi);
       const cc = colorDe(c);
-      bx(1.8, 1, 1, cc != null ? cc : wd, X, .5, Z);
-      bx(2, .1, 1.2, cc != null ? oscurecer(cc, .7) : 0x4e342e, X, 1.05, Z);
+      bx(1.8, 1, 1, cc != null ? texMadera(cc) : wd, X, .5, Z);
+      bx(2, .1, 1.2, texMadera(cc != null ? oscurecer(cc, .7) : 0x4e342e), X, 1.05, Z);
       modeloComputadora(fg);
-      const s = sprite('💳', .6);
-      s.position.set(X, 2, Z);
-      fg.add(s);
     } else if (c.t == 'trash') {
       bx(.6, .8, .6, 0x607d8b, X, .4, Z);
       bx(.7, .12, .7, 0x455a64, X, .86, Z);
       bx(.3, .05, .1, 0xcfd8dc, X, .95, Z);
     } else if (c.t == 'seat') {
       const sc3 = colorDe(c);
-      bx(1.6, .15, .7, sc3 != null ? sc3 : 0xb5651d, X, .5, Z);
-      bx(1.6, .6, .12, sc3 != null ? oscurecer(sc3, .8) : 0x8d5524, X, .9, Z - .3);
+      bx(1.6, .15, .7, texMadera(sc3 != null ? sc3 : 0xb5651d), X, .5, Z);
+      bx(1.6, .6, .12, texMadera(sc3 != null ? oscurecer(sc3, .8) : 0x8d5524), X, .9, Z - .3);
       [-.7, .7].forEach(a => bx(.1, .5, .1, 0x333333, a, .25, Z));
     } else if (c.t == 'led') {
       bx(.12, 2.2, .12, 0x444444, X, 1.1, Z);
@@ -255,6 +237,8 @@ export function reconstruirTienda() {
   gh.add(fila);
   EST.filaFantasma = fila;
   gh.visible = false;
+  // une las piezas fijas en pocas mallas (menos llamadas de dibujo por cuadro)
+  fusionarEstatico(EST.grupoTienda);
   EST.reconstruirPendiente = 0;
 }
 
